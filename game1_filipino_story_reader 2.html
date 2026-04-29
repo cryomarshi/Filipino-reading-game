@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Basahin Natin! 📖</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:     #fff9e6;
+  --sun:     #ffcc02;
+  --sun2:    #ff9900;
+  --green:   #4caf50;
+  --dgreen:  #2e7d32;
+  --brown:   #795548;
+  --lbrown:  #a1887f;
+  --cream:   #fffde7;
+  --blue:    #1565c0;
+  --lblue:   #42a5f5;
+  --red:     #e53935;
+  --correct: #43a047;
+  --wrong:   #e53935;
+  --gold:    #ffd600;
+  --deep:    #1a237e;
+  --shadow:  rgba(0,0,0,0.18);
+  --font-d:  'Baloo 2', cursive;
+  --font-b:  'Nunito', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:var(--font-b);
+  background:linear-gradient(180deg,#87ceeb 0%,#b2dfdb 40%,#c8e6c9 70%,#a5d6a7 100%);
+  min-height:100vh; overflow-x:hidden;
+  position:relative; user-select:none; -webkit-user-select:none;
+}
+
+/* ── AMBIENT BG ── */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.cloud{position:absolute;background:white;border-radius:50px;opacity:0.55;animation:drift linear infinite;}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.bird{position:absolute;font-size:1.4rem;opacity:0.2;animation:birdfly linear infinite;}
+@keyframes birdfly{from{transform:translateX(-60px) translateY(0)}to{transform:translateX(110vw) translateY(-30px)}}
+.grass{position:fixed;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,rgba(56,142,60,0.35));z-index:0;pointer-events:none;}
+
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:10;min-height:100vh;width:100%;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 40px;gap:14px;}
+.screen.active{display:flex;}
+
+/* ── WELCOME ── */
+.title-house{
+  background:linear-gradient(135deg,#fff9e6,#fff3cd);
+  border:4px solid var(--sun);
+  border-radius:28px; padding:20px 32px;
+  text-align:center;
+  box-shadow:0 8px 0 var(--sun2),0 12px 28px var(--shadow);
+  position:relative;
+}
+.title-house::before{
+  content:'🏡'; position:absolute; top:-28px; left:50%;
+  transform:translateX(-50%); font-size:2.8rem;
+}
+.game-title{
+  font-family:var(--font-d);
+  font-size:clamp(2rem,8vw,3.2rem);
+  color:var(--dgreen); line-height:1.1;
+  text-shadow:2px 2px 0 rgba(255,255,255,0.6);
+}
+.game-tagline{
+  font-size:clamp(0.9rem,3vw,1.1rem);
+  color:var(--brown); font-weight:700; margin-top:6px;
+}
+
+.char-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px 0;}
+.char-bubble{
+  background:white; border-radius:50%;
+  width:74px; height:74px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.6rem;
+  box-shadow:0 5px 0 var(--lbrown),0 8px 18px var(--shadow);
+  border:3px solid rgba(255,255,255,0.8);
+  animation:bobble 2.5s ease-in-out infinite;
+  cursor:pointer; transition:transform 0.15s;
+}
+.char-bubble:nth-child(2){animation-delay:0.4s;}
+.char-bubble:nth-child(3){animation-delay:0.8s;}
+@keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.char-bubble:hover{transform:scale(1.12) translateY(-4px);}
+
+.level-section{width:100%;max-width:460px;}
+.level-section-title{font-family:var(--font-d);font-size:1rem;color:var(--dgreen);text-align:center;margin-bottom:10px;letter-spacing:0.04em;}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.lvl-btn{
+  background:rgba(255,255,255,0.5);
+  border:2px solid rgba(78,160,82,0.4);
+  border-radius:16px; padding:12px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer; transition:all 0.18s; min-height:68px;
+  backdrop-filter:blur(4px);
+}
+.lvl-btn.unlocked{background:rgba(76,175,80,0.2);border-color:var(--green);}
+.lvl-btn.unlocked:hover,.lvl-btn.unlocked:active{transform:translateY(-3px) scale(1.06);box-shadow:0 6px 16px var(--shadow);}
+.lvl-btn.completed{background:rgba(67,160,71,0.3);border-color:var(--correct);}
+.lvl-btn.locked{opacity:0.4;cursor:not-allowed;}
+.lvl-num{font-family:var(--font-d);font-size:1.3rem;color:var(--dgreen);}
+.lvl-icon{font-size:1.2rem;}
+.lvl-stars{font-size:0.75rem;letter-spacing:-1px;}
+
+.big-btn{
+  font-family:var(--font-d);
+  font-size:clamp(1.2rem,4vw,1.7rem);
+  color:white;
+  background:linear-gradient(135deg,var(--green),var(--dgreen));
+  border:none; border-radius:60px;
+  padding:16px 52px; cursor:pointer;
+  box-shadow:0 6px 0 #1b5e20,0 10px 22px var(--shadow);
+  transition:all 0.14s; width:100%; max-width:300px;
+}
+.big-btn:hover{transform:translateY(-3px);box-shadow:0 9px 0 #1b5e20,0 14px 28px var(--shadow);}
+.big-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #1b5e20;}
+
+.music-btn{
+  position:fixed;top:12px;right:14px;z-index:200;
+  background:rgba(255,255,255,0.6);border:2px solid rgba(255,255,255,0.8);
+  border-radius:50%;width:46px;height:46px;font-size:1.4rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;backdrop-filter:blur(6px);
+  box-shadow:0 3px 10px var(--shadow);
+}
+.music-btn:hover{background:rgba(255,255,255,0.85);transform:scale(1.08);}
+
+/* ── HUD ── */
+#game{padding-top:76px;justify-content:flex-start;}
+.hud{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:linear-gradient(90deg,var(--dgreen),var(--green));
+  padding:9px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  box-shadow:0 4px 14px var(--shadow);
+}
+.hud-left{display:flex;flex-direction:column;gap:1px;}
+.hud-tag{font-size:0.72rem;color:rgba(255,255,255,0.75);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
+.hud-word{font-family:var(--font-d);font-size:1rem;color:white;}
+.hud-center{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.hud-stars{display:flex;gap:4px;}
+.hud-star{font-size:1.4rem;filter:grayscale(1) brightness(0.5);transition:all 0.3s;}
+.hud-star.lit{filter:none;transform:scale(1.18);animation:starPop 0.4s ease;}
+@keyframes starPop{0%,100%{transform:scale(1.18)}50%{transform:scale(1.6)}}
+.prog-wrap{width:100%;max-width:130px;height:8px;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sun),var(--sun2));border-radius:10px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+.hud-score-lbl{font-size:0.7rem;color:rgba(255,255,255,0.75);font-weight:700;}
+.hud-score-val{font-family:var(--font-d);font-size:1.4rem;color:var(--sun);text-shadow:0 2px 6px rgba(0,0,0,0.3);transition:transform 0.2s;}
+.hud-score-val.bump{animation:scoreBump 0.3s ease;}
+@keyframes scoreBump{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+
+/* ── STORY CARD ── */
+.story-card{
+  background:var(--cream);
+  border:3px solid var(--sun);
+  border-radius:24px; padding:16px 20px;
+  width:100%;max-width:480px;
+  box-shadow:0 6px 0 var(--sun2),0 10px 24px var(--shadow);
+  position:relative;
+}
+.story-scene{font-size:clamp(2rem,8vw,3rem);text-align:center;margin-bottom:8px;line-height:1;}
+.story-text{
+  font-family:var(--font-d);
+  font-size:clamp(1.1rem,4.5vw,1.5rem);
+  color:var(--dgreen); text-align:center; line-height:1.5;
+}
+.story-text .highlight{
+  color:var(--blue); background:rgba(66,165,245,0.15);
+  border-radius:8px; padding:0 6px;
+  border-bottom:3px solid var(--lblue);
+  display:inline-block;
+}
+.story-speaker{
+  position:absolute;top:10px;right:12px;
+  background:var(--green);border:none;border-radius:50%;
+  width:38px;height:38px;font-size:1.2rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 8px var(--shadow);transition:transform 0.15s;color:white;
+}
+.story-speaker:hover{transform:scale(1.12);}
+.story-speaker:active{transform:scale(0.95);}
+
+/* ── QUESTION ── */
+.question-wrap{width:100%;max-width:480px;text-align:center;}
+.question-label{
+  font-family:var(--font-d);font-size:clamp(1rem,3.8vw,1.3rem);
+  color:var(--dgreen);margin-bottom:12px;
+  background:rgba(255,255,255,0.6);border-radius:20px;
+  padding:8px 20px;display:inline-block;
+}
+
+/* ── ANSWER CHOICES ── */
+.choices-grid{
+  display:grid;gap:10px;width:100%;max-width:480px;
+}
+.choices-2{grid-template-columns:repeat(2,1fr);}
+.choices-3{grid-template-columns:repeat(3,1fr);}
+
+.choice-btn{
+  background:white;
+  border:3px solid rgba(76,175,80,0.3);
+  border-radius:20px;
+  padding:14px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:all 0.16s;
+  min-height:90px;touch-action:manipulation;
+  box-shadow:0 4px 0 var(--lbrown),0 6px 14px var(--shadow);
+  position:relative;overflow:hidden;
+}
+.choice-btn:hover,.choice-btn:active{transform:translateY(-3px) scale(1.04);box-shadow:0 7px 0 var(--lbrown),0 10px 20px var(--shadow);}
+.choice-emoji{font-size:clamp(2rem,8vw,2.8rem);}
+.choice-word{font-family:var(--font-d);font-size:clamp(0.9rem,3.2vw,1.2rem);color:var(--dgreen);text-align:center;line-height:1.2;}
+.choice-btn.correct{background:rgba(67,160,71,0.18);border-color:var(--correct);animation:correctPop 0.4s ease;}
+@keyframes correctPop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.choice-btn.wrong{background:rgba(229,57,53,0.15);border-color:var(--wrong);animation:wrongShake 0.35s ease;}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.choice-btn:disabled{cursor:default;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.7);
+  background:rgba(255,253,231,0.97);
+  border:3px solid var(--sun); border-radius:24px;
+  padding:18px 36px; text-align:center; z-index:500;
+  pointer-events:none; opacity:0;
+  transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 12px 40px var(--shadow);
+  backdrop-filter:blur(10px);
+}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.toast-emoji{font-size:2.8rem;display:block;}
+.toast-msg{font-family:var(--font-d);font-size:1.5rem;color:var(--dgreen);margin-top:4px;}
+.toast-sub{font-size:0.9rem;color:var(--brown);margin-top:4px;font-weight:700;}
+
+/* ── CONFETTI ── */
+.confetti-piece{
+  position:fixed;top:-20px;z-index:600;pointer-events:none;
+  animation:confettiFall linear forwards;border-radius:3px;
+}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(var(--spin,360deg)) translateX(var(--drift,0px));opacity:0;}}
+
+/* ── LEVEL COMPLETE ── */
+#levelComplete{gap:16px;text-align:center;}
+.complete-badge{
+  background:linear-gradient(135deg,var(--sun),var(--sun2));
+  border:4px solid white;border-radius:50%;
+  width:min(160px,44vw);height:min(160px,44vw);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 8px 0 var(--brown),0 12px 28px var(--shadow);
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.complete-badge .big-emoji{font-size:clamp(3rem,12vw,4.5rem);}
+.complete-title{font-family:var(--font-d);font-size:clamp(1.8rem,7vw,2.8rem);color:var(--dgreen);text-shadow:2px 2px 0 rgba(255,255,255,0.5);}
+.complete-sub{font-size:clamp(0.95rem,3.2vw,1.2rem);color:var(--brown);font-weight:700;background:rgba(255,255,255,0.6);border-radius:20px;padding:8px 24px;}
+.complete-stars{font-size:2.5rem;letter-spacing:4px;margin:4px 0;}
+.score-box{background:white;border:3px solid var(--sun);border-radius:20px;padding:12px 28px;box-shadow:0 4px 14px var(--shadow);}
+.score-box .score-num{font-family:var(--font-d);font-size:2.5rem;color:var(--dgreen);}
+.score-box .score-lbl{font-size:0.9rem;color:var(--brown);font-weight:700;}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:400px;}
+.sec-btn{
+  font-family:var(--font-d);font-size:1.1rem;color:var(--dgreen);
+  background:rgba(255,255,255,0.8);
+  border:3px solid var(--green);border-radius:40px;
+  padding:12px 28px;cursor:pointer;
+  box-shadow:0 4px 0 var(--dgreen),0 6px 14px var(--shadow);
+  transition:all 0.14s;
+}
+.sec-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--dgreen),0 9px 18px var(--shadow);}
+
+/* ── FINAL SCREEN ── */
+#finalScreen{gap:20px;text-align:center;}
+.final-title{font-family:var(--font-d);font-size:clamp(2rem,8vw,3rem);color:var(--dgreen);}
+.final-sub{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--brown);font-weight:700;background:rgba(255,255,255,0.7);border-radius:20px;padding:10px 28px;}
+.final-animals{font-size:3.5rem;letter-spacing:8px;margin:8px 0;}
+.total-score-box{background:white;border:4px solid var(--sun);border-radius:24px;padding:18px 40px;box-shadow:0 6px 0 var(--sun2),0 10px 24px var(--shadow);}
+.total-score-num{font-family:var(--font-d);font-size:3.5rem;color:var(--dgreen);}
+.total-score-lbl{font-size:1rem;color:var(--brown);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- AMBIENT BG -->
+<div class="bg-layer" id="bgLayer"></div>
+<div class="grass"></div>
+<button class="music-btn" id="musicBtn" title="Musika">🎵</button>
+
+<!-- ==================== WELCOME ==================== -->
+<div class="screen active" id="welcome">
+  <div class="title-house">
+    <div class="game-title">Basahin Natin!</div>
+    <div class="game-tagline">Mga Salita sa Filipino 🇵🇭</div>
+  </div>
+
+  <div class="char-row">
+    <div class="char-bubble" onclick="speakFil('Kumusta!')">👦</div>
+    <div class="char-bubble" onclick="speakFil('Magbasa tayo!')">👧</div>
+    <div class="char-bubble" onclick="speakFil('Sabay-sabay!')">🧒</div>
+  </div>
+
+  <div class="level-section">
+    <div class="level-section-title">Piliin ang Antas 👇</div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+
+  <button class="big-btn" onclick="startLevel()">▶ Maglaro Na!</button>
+</div>
+
+<!-- ==================== GAME ==================== -->
+<div class="screen" id="game">
+  <div class="hud">
+    <div class="hud-left">
+      <div class="hud-tag" id="hudTag">Antas 1</div>
+      <div class="hud-word" id="hudWord">Aralin 1</div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-stars">
+        <span class="hud-star" id="hStar1">⭐</span>
+        <span class="hud-star" id="hStar2">⭐</span>
+        <span class="hud-star" id="hStar3">⭐</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-score-lbl">PUNTOS</div>
+      <div class="hud-score-val" id="hudScore">0</div>
+    </div>
+  </div>
+
+  <div class="story-card">
+    <div class="story-scene" id="storyScene">🏡</div>
+    <div class="story-text" id="storyText"></div>
+    <button class="story-speaker" id="storySpeak" onclick="speakStory()">🔊</button>
+  </div>
+
+  <div class="question-wrap">
+    <div class="question-label" id="questionLabel">Ano ang tamang sagot?</div>
+  </div>
+
+  <div class="choices-grid choices-2" id="choicesGrid"></div>
+</div>
+
+<!-- ==================== LEVEL COMPLETE ==================== -->
+<div class="screen" id="levelComplete">
+  <div class="complete-badge"><div class="big-emoji" id="completeEmoji">🎉</div></div>
+  <div class="complete-title" id="completeTitle">Napakahusay!</div>
+  <div class="complete-sub" id="completeSub">Natapos mo ang Antas 1!</div>
+  <div class="complete-stars" id="completeStars">⭐⭐⭐</div>
+  <div class="score-box">
+    <div class="score-num" id="completeScore">0</div>
+    <div class="score-lbl">Puntos</div>
+  </div>
+  <div class="btn-row">
+    <button class="sec-btn" onclick="goHome()">🏠 Bahay</button>
+    <button class="big-btn" id="nextLevelBtn" onclick="nextLevel()">Susunod ▶</button>
+  </div>
+</div>
+
+<!-- ==================== FINAL ==================== -->
+<div class="screen" id="finalScreen">
+  <div class="final-title">🎊 Binabati Kita! 🎊</div>
+  <div class="final-animals">🦌🐔🦋🐟🐶</div>
+  <div class="final-sub">Natapos mo lahat ng antas!<br>Ikaw ay isang mahusay na mambabasa!</div>
+  <div class="total-score-box">
+    <div class="total-score-num" id="totalScoreDisplay">0</div>
+    <div class="total-score-lbl">Kabuuang Puntos</div>
+  </div>
+  <div class="complete-stars" id="finalStars">⭐⭐⭐⭐⭐</div>
+  <button class="big-btn" onclick="restartGame()">🔄 Maglaro Ulit</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-emoji" id="toastEmoji">🎉</span>
+  <div class="toast-msg" id="toastMsg">Tama!</div>
+  <div class="toast-sub" id="toastSub">Magaling!</div>
+</div>
+
+<script>
+/* ============================================================
+   GAME DATA — 5 Levels, Filipino Sight Words + Stories
+   ============================================================ */
+const LEVELS = [
+  {
+    id: 1,
+    title: 'Ako at Ikaw',
+    scene: '👦👧',
+    theme: 'rgba(200,230,201,0.8)',
+    emoji: '🤝',
+    questions: [
+      {
+        story: 'Si <b class="highlight">ako</b> ay bata.',
+        scene: '👦',
+        speak: 'Si ako ay bata.',
+        question: 'Sino ang bata?',
+        choices: [
+          {emoji:'👦', word:'ako', correct:true},
+          {emoji:'🐶', word:'aso', correct:false},
+          {emoji:'🌸', word:'bulaklak', correct:false},
+          {emoji:'🏠', word:'bahay', correct:false},
+        ]
+      },
+      {
+        story: '<b class="highlight">Ikaw</b> ay mabait.',
+        scene: '👧',
+        speak: 'Ikaw ay mabait.',
+        question: 'Sino ang mabait?',
+        choices: [
+          {emoji:'🐱', word:'pusa', correct:false},
+          {emoji:'👧', word:'ikaw', correct:true},
+          {emoji:'🌳', word:'puno', correct:false},
+          {emoji:'🐔', word:'manok', correct:false},
+        ]
+      },
+      {
+        story: '<b class="highlight">Ito</b> ay isang bola.',
+        scene: '⚽',
+        speak: 'Ito ay isang bola.',
+        question: 'Ano ang ito?',
+        choices: [
+          {emoji:'🎒', word:'bag', correct:false},
+          {emoji:'⚽', word:'bola', correct:true},
+          {emoji:'📚', word:'libro', correct:false},
+          {emoji:'✏️', word:'lapis', correct:false},
+        ]
+      },
+      {
+        story: '<b class="highlight">Siya</b> ay si Lola.',
+        scene: '👵',
+        speak: 'Siya ay si Lola.',
+        question: 'Sino si Lola?',
+        choices: [
+          {emoji:'👦', word:'bata', correct:false},
+          {emoji:'👨', word:'tatay', correct:false},
+          {emoji:'👵', word:'siya', correct:true},
+          {emoji:'🐶', word:'aso', correct:false},
+        ]
+      },
+      {
+        story: '<b class="highlight">Sila</b> ay magkaibigan.',
+        scene: '👫',
+        speak: 'Sila ay magkaibigan.',
+        question: 'Sino ang magkaibigan?',
+        choices: [
+          {emoji:'🌻', word:'bulaklak', correct:false},
+          {emoji:'👫', word:'sila', correct:true},
+          {emoji:'🐟', word:'isda', correct:false},
+          {emoji:'🍎', word:'mansanas', correct:false},
+        ]
+      },
+    ]
+  },
+  {
+    id: 2,
+    title: 'Sa Tahanan',
+    scene: '🏡',
+    theme: 'rgba(255,243,205,0.8)',
+    emoji: '🏠',
+    questions: [
+      {
+        story: 'Ang <b class="highlight">bahay</b> ay malaki.',
+        scene: '🏠',
+        speak: 'Ang bahay ay malaki.',
+        question: 'Ano ang malaki?',
+        choices: [
+          {emoji:'🏠', word:'bahay', correct:true},
+          {emoji:'🐜', word:'langgam', correct:false},
+          {emoji:'🌸', word:'rosas', correct:false},
+          {emoji:'📖', word:'aklat', correct:false},
+        ]
+      },
+      {
+        story: 'Si Nanay ay nasa <b class="highlight">kusina</b>.',
+        scene: '👩‍🍳',
+        speak: 'Si Nanay ay nasa kusina.',
+        question: 'Nasaan si Nanay?',
+        choices: [
+          {emoji:'🛏️', word:'kwarto', correct:false},
+          {emoji:'🚿', word:'banyo', correct:false},
+          {emoji:'🍳', word:'kusina', correct:true},
+          {emoji:'🌳', word:'hardin', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">pinto</b> ay bukas.',
+        scene: '🚪',
+        speak: 'Ang pinto ay bukas.',
+        question: 'Ano ang bukas?',
+        choices: [
+          {emoji:'🪟', word:'bintana', correct:false},
+          {emoji:'🚪', word:'pinto', correct:true},
+          {emoji:'💡', word:'ilaw', correct:false},
+          {emoji:'🪑', word:'upuan', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">mesa</b> ay malinis.',
+        scene: '🪑',
+        speak: 'Ang mesa ay malinis.',
+        question: 'Ano ang malinis?',
+        choices: [
+          {emoji:'🛏️', word:'kama', correct:false},
+          {emoji:'🚿', word:'shower', correct:false},
+          {emoji:'🪴', word:'halaman', correct:false},
+          {emoji:'🪑', word:'mesa', correct:true},
+        ]
+      },
+      {
+        story: 'Si Tatay ay nasa <b class="highlight">sala</b>.',
+        scene: '👨‍👩‍👧',
+        speak: 'Si Tatay ay nasa sala.',
+        question: 'Nasaan si Tatay?',
+        choices: [
+          {emoji:'🏠', word:'sala', correct:true},
+          {emoji:'🌳', word:'labas', correct:false},
+          {emoji:'🛒', word:'tindahan', correct:false},
+          {emoji:'🏫', word:'paaralan', correct:false},
+        ]
+      },
+    ]
+  },
+  {
+    id: 3,
+    title: 'Mga Hayop',
+    scene: '🐶🐱🐔',
+    theme: 'rgba(232,245,233,0.8)',
+    emoji: '🐾',
+    questions: [
+      {
+        story: 'Ang <b class="highlight">aso</b> ay tumatahol.',
+        scene: '🐶',
+        speak: 'Ang aso ay tumatahol.',
+        question: 'Sino ang tumatahol?',
+        choices: [
+          {emoji:'🐱', word:'pusa', correct:false},
+          {emoji:'🐶', word:'aso', correct:true},
+          {emoji:'🐔', word:'manok', correct:false},
+          {emoji:'🐟', word:'isda', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">pusa</b> ay natutulog.',
+        scene: '🐱',
+        speak: 'Ang pusa ay natutulog.',
+        question: 'Sino ang natutulog?',
+        choices: [
+          {emoji:'🐶', word:'aso', correct:false},
+          {emoji:'🦋', word:'paruparo', correct:false},
+          {emoji:'🐱', word:'pusa', correct:true},
+          {emoji:'🐔', word:'manok', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">manok</b> ay kumakanta.',
+        scene: '🐔',
+        speak: 'Ang manok ay kumakanta.',
+        question: 'Sino ang kumakanta?',
+        choices: [
+          {emoji:'🐔', word:'manok', correct:true},
+          {emoji:'🐟', word:'isda', correct:false},
+          {emoji:'🐶', word:'aso', correct:false},
+          {emoji:'🐱', word:'pusa', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">isda</b> ay lumalangoy.',
+        scene: '🐟',
+        speak: 'Ang isda ay lumalangoy.',
+        question: 'Sino ang lumalangoy?',
+        choices: [
+          {emoji:'🐦', word:'ibon', correct:false},
+          {emoji:'🐟', word:'isda', correct:true},
+          {emoji:'🐱', word:'pusa', correct:false},
+          {emoji:'🐔', word:'manok', correct:false},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">ibon</b> ay lumilipad.',
+        scene: '🐦',
+        speak: 'Ang ibon ay lumilipad.',
+        question: 'Sino ang lumilipad?',
+        choices: [
+          {emoji:'🐶', word:'aso', correct:false},
+          {emoji:'🐱', word:'pusa', correct:false},
+          {emoji:'🐔', word:'manok', correct:false},
+          {emoji:'🐦', word:'ibon', correct:true},
+        ]
+      },
+    ]
+  },
+  {
+    id: 4,
+    title: 'Sa Paaralan',
+    scene: '🏫',
+    theme: 'rgba(227,242,253,0.8)',
+    emoji: '📚',
+    questions: [
+      {
+        story: 'Ako ay nag-aaral sa <b class="highlight">paaralan</b>.',
+        scene: '🏫',
+        speak: 'Ako ay nag-aaral sa paaralan.',
+        question: 'Saan ako nag-aaral?',
+        choices: [
+          {emoji:'🏠', word:'bahay', correct:false},
+          {emoji:'🌳', word:'parke', correct:false},
+          {emoji:'🏫', word:'paaralan', correct:true},
+          {emoji:'🏪', word:'tindahan', correct:false},
+        ]
+      },
+      {
+        story: 'Ang aking <b class="highlight">guro</b> ay mabait.',
+        scene: '👩‍🏫',
+        speak: 'Ang aking guro ay mabait.',
+        question: 'Sino ang mabait?',
+        choices: [
+          {emoji:'👩‍🏫', word:'guro', correct:true},
+          {emoji:'👦', word:'bata', correct:false},
+          {emoji:'👮', word:'pulis', correct:false},
+          {emoji:'👨‍⚕️', word:'doktor', correct:false},
+        ]
+      },
+      {
+        story: 'Gumagamit ako ng <b class="highlight">lapis</b>.',
+        scene: '✏️',
+        speak: 'Gumagamit ako ng lapis.',
+        question: 'Ano ang ginagamit ko?',
+        choices: [
+          {emoji:'📚', word:'libro', correct:false},
+          {emoji:'✏️', word:'lapis', correct:true},
+          {emoji:'📏', word:'ruler', correct:false},
+          {emoji:'🖊️', word:'panulat', correct:false},
+        ]
+      },
+      {
+        story: 'Binabasa ko ang <b class="highlight">libro</b>.',
+        scene: '📖',
+        speak: 'Binabasa ko ang libro.',
+        question: 'Ano ang binabasa ko?',
+        choices: [
+          {emoji:'📖', word:'libro', correct:true},
+          {emoji:'✏️', word:'lapis', correct:false},
+          {emoji:'🖼️', word:'larawan', correct:false},
+          {emoji:'📝', word:'papel', correct:false},
+        ]
+      },
+      {
+        story: 'Ang aking <b class="highlight">kaibigan</b> ay masaya.',
+        scene: '👫',
+        speak: 'Ang aking kaibigan ay masaya.',
+        question: 'Sino ang masaya?',
+        choices: [
+          {emoji:'👩‍🏫', word:'guro', correct:false},
+          {emoji:'👫', word:'kaibigan', correct:true},
+          {emoji:'👴', word:'lolo', correct:false},
+          {emoji:'👮', word:'pulis', correct:false},
+        ]
+      },
+    ]
+  },
+  {
+    id: 5,
+    title: 'Mga Pagkain',
+    scene: '🍚🥭🍌',
+    theme: 'rgba(255,243,224,0.8)',
+    emoji: '🍽️',
+    questions: [
+      {
+        story: 'Kumakain ako ng <b class="highlight">kanin</b>.',
+        scene: '🍚',
+        speak: 'Kumakain ako ng kanin.',
+        question: 'Ano ang kinakain ko?',
+        choices: [
+          {emoji:'🍌', word:'saging', correct:false},
+          {emoji:'🍚', word:'kanin', correct:true},
+          {emoji:'🥭', word:'mangga', correct:false},
+          {emoji:'🍗', word:'manok', correct:false},
+        ]
+      },
+      {
+        story: 'Masarap ang <b class="highlight">mangga</b>.',
+        scene: '🥭',
+        speak: 'Masarap ang mangga.',
+        question: 'Ano ang masarap?',
+        choices: [
+          {emoji:'🥭', word:'mangga', correct:true},
+          {emoji:'🍚', word:'kanin', correct:false},
+          {emoji:'🧅', word:'sibuyas', correct:false},
+          {emoji:'🌶️', word:'sili', correct:false},
+        ]
+      },
+      {
+        story: 'Gusto ko ang <b class="highlight">saging</b>.',
+        scene: '🍌',
+        speak: 'Gusto ko ang saging.',
+        question: 'Ano ang gusto ko?',
+        choices: [
+          {emoji:'🍎', word:'mansanas', correct:false},
+          {emoji:'🍊', word:'dalandan', correct:false},
+          {emoji:'🍌', word:'saging', correct:true},
+          {emoji:'🍇', word:'ubas', correct:false},
+        ]
+      },
+      {
+        story: 'Iniinom ko ang <b class="highlight">tubig</b>.',
+        scene: '💧',
+        speak: 'Iniinom ko ang tubig.',
+        question: 'Ano ang iniinom ko?',
+        choices: [
+          {emoji:'🥛', word:'gatas', correct:false},
+          {emoji:'☕', word:'kape', correct:false},
+          {emoji:'🧃', word:'juice', correct:false},
+          {emoji:'💧', word:'tubig', correct:true},
+        ]
+      },
+      {
+        story: 'Ang <b class="highlight">pagkain</b> ay masustansya.',
+        scene: '🍱',
+        speak: 'Ang pagkain ay masustansya.',
+        question: 'Ano ang masustansya?',
+        choices: [
+          {emoji:'🍱', word:'pagkain', correct:true},
+          {emoji:'🍬', word:'kendi', correct:false},
+          {emoji:'🎮', word:'laro', correct:false},
+          {emoji:'📺', word:'TV', correct:false},
+        ]
+      },
+    ]
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  currentLevel: 0,
+  currentQ: 0,
+  score: 0,
+  totalScore: 0,
+  mistakes: 0,
+  unlockedLevels: [0],
+  completedLevels: [],
+  levelStars: [0,0,0,0,0],
+  musicOn: true,
+};
+let audioCtx = null;
+let musicInterval = null;
+let canAnswer = true;
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  loadSave();
+  buildBg();
+  buildLevelGrid();
+  startMusic();
+}
+
+function loadSave() {
+  try {
+    const saved = localStorage.getItem('basahinNatin_save');
+    if (saved) {
+      const s = JSON.parse(saved);
+      state.unlockedLevels = s.unlockedLevels || [0];
+      state.completedLevels = s.completedLevels || [];
+      state.levelStars = s.levelStars || [0,0,0,0,0];
+      state.totalScore = s.totalScore || 0;
+    }
+  } catch(e) {}
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('basahinNatin_save', JSON.stringify({
+      unlockedLevels: state.unlockedLevels,
+      completedLevels: state.completedLevels,
+      levelStars: state.levelStars,
+      totalScore: state.totalScore,
+    }));
+  } catch(e) {}
+}
+
+/* ============================================================
+   BACKGROUND
+   ============================================================ */
+function buildBg() {
+  const bg = document.getElementById('bgLayer');
+  // Clouds
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    const h = 20 + Math.random() * 30;
+    const w = 80 + Math.random() * 140;
+    c.style.cssText = `width:${w}px;height:${h}px;top:${5+Math.random()*30}%;left:${Math.random()*100}%;animation-duration:${20+Math.random()*18}s;animation-delay:-${Math.random()*18}s;`;
+    bg.appendChild(c);
+  }
+  // Birds
+  ['🐦','🦋','🐝'].forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'bird'; el.textContent = b;
+    el.style.cssText = `top:${15+i*12}%;animation-duration:${22+i*5}s;animation-delay:-${i*6}s;`;
+    bg.appendChild(el);
+  });
+}
+
+/* ============================================================
+   LEVEL GRID
+   ============================================================ */
+function buildLevelGrid() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const btn = document.createElement('div');
+    const unlocked = state.unlockedLevels.includes(i);
+    const completed = state.completedLevels.includes(i);
+    const stars = state.levelStars[i] || 0;
+    btn.className = `lvl-btn ${unlocked ? (completed ? 'completed' : 'unlocked') : 'locked'}`;
+    btn.innerHTML = `
+      <div class="lvl-num">${i+1}</div>
+      <div class="lvl-icon">${lv.emoji}</div>
+      <div class="lvl-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
+    if (unlocked) {
+      btn.onclick = () => { state.currentLevel = i; startLevel(); };
+    }
+    grid.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   MUSIC — gentle kulintang-style Web Audio
+   ============================================================ */
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playNote(freq, dur, vol=0.06, wave='sine', delay=0) {
+  if (!state.musicOn) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = wave; osc.frequency.value = freq;
+    const t = ctx.currentTime + delay;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t+0.05);
+    gain.gain.linearRampToValueAtTime(0, t+dur);
+    osc.start(t); osc.stop(t+dur+0.05);
+  } catch(e) {}
+}
+
+const MELODY = [523,587,659,698,784,659,587,523,587,659,784,880];
+let melodyIdx = 0;
+
+function startMusic() {
+  if (musicInterval) clearInterval(musicInterval);
+  if (!state.musicOn) return;
+  const playNext = () => {
+    if (!state.musicOn) return;
+    const note = MELODY[melodyIdx % MELODY.length];
+    playNote(note, 0.5, 0.055, 'sine');
+    playNote(note/2, 0.5, 0.025, 'triangle');
+    melodyIdx++;
+  };
+  playNext();
+  musicInterval = setInterval(playNext, 700);
+}
+
+function toggleMusic() {
+  state.musicOn = !state.musicOn;
+  document.getElementById('musicBtn').textContent = state.musicOn ? '🎵' : '🔇';
+  if (state.musicOn) startMusic();
+  else { clearInterval(musicInterval); musicInterval = null; }
+}
+document.getElementById('musicBtn').onclick = toggleMusic;
+
+function playSFX(type) {
+  try {
+    const ctx = getAudioCtx();
+    if (type === 'correct') {
+      [523,659,784,1047].forEach((f,i) => playNote(f,0.18,0.09,'sine',i*0.1));
+    } else if (type === 'wrong') {
+      playNote(200,0.25,0.08,'sawtooth');
+    } else if (type === 'complete') {
+      [523,659,784,880,1047,784,880,1047,1175,1397].forEach((f,i) => playNote(f,0.22,0.08,'sine',i*0.12));
+    } else if (type === 'tap') {
+      playNote(800,0.08,0.05,'sine');
+    }
+  } catch(e) {}
+}
+
+/* ============================================================
+   SPEECH
+   ============================================================ */
+function speakFil(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'fil-PH';
+  utt.rate = 0.85; utt.pitch = 1.1;
+  // Fallback to tl or en if fil-PH not available
+  const voices = speechSynthesis.getVoices();
+  const fil = voices.find(v => v.lang.startsWith('fil') || v.lang.startsWith('tl'));
+  if (fil) utt.voice = fil;
+  speechSynthesis.speak(utt);
+  playSFX('tap');
+}
+
+function speakStory() {
+  const lvl = LEVELS[state.currentLevel];
+  const q = lvl.questions[state.currentQ];
+  speakFil(q.speak);
+}
+
+/* ============================================================
+   GAME FLOW
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startLevel() {
+  playSFX('tap');
+  const lvl = LEVELS[state.currentLevel];
+  state.currentQ = 0;
+  state.score = 0;
+  state.mistakes = 0;
+  document.getElementById('hudTag').textContent = `Antas ${state.currentLevel+1}`;
+  document.getElementById('hudWord').textContent = lvl.title;
+  updateHudStars(0);
+  updateProgress();
+  showScreen('game');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const lvl = LEVELS[state.currentLevel];
+  const q = lvl.questions[state.currentQ];
+  canAnswer = true;
+
+  document.getElementById('storyScene').textContent = q.scene;
+  document.getElementById('storyText').innerHTML = q.story;
+  document.getElementById('questionLabel').textContent = q.question;
+  document.getElementById('hudScore').textContent = state.score;
+  updateProgress();
+
+  // Shuffle choices
+  const choices = [...q.choices].sort(() => Math.random()-0.5);
+  const grid = document.getElementById('choicesGrid');
+  grid.className = `choices-grid ${choices.length <= 3 ? 'choices-3' : 'choices-2'}`;
+  grid.innerHTML = '';
+
+  choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<div class="choice-emoji">${ch.emoji}</div><div class="choice-word">${ch.word}</div>`;
+    btn.onclick = () => handleAnswer(btn, ch.correct, q.speak, ch.word);
+    grid.appendChild(btn);
+  });
+
+  // Auto-speak story
+  setTimeout(() => speakFil(q.speak), 600);
+}
+
+function handleAnswer(btn, correct, storySpeak, word) {
+  if (!canAnswer) return;
+  canAnswer = false;
+  playSFX('tap');
+  speakFil(word);
+
+  if (correct) {
+    btn.classList.add('correct');
+    playSFX('correct');
+    state.score += 10;
+    document.getElementById('hudScore').textContent = state.score;
+    document.getElementById('hudScore').classList.add('bump');
+    setTimeout(() => document.getElementById('hudScore').classList.remove('bump'), 350);
+    showToast('🌟', 'Tama!', 'Napakagaling mo!');
+    setTimeout(nextQuestion, 1400);
+  } else {
+    btn.classList.add('wrong');
+    state.mistakes++;
+    playSFX('wrong');
+    showToast('💪', 'Subukan ulit!', 'Kaya mo ito!');
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      canAnswer = true;
+    }, 900);
+  }
+}
+
+function nextQuestion() {
+  const lvl = LEVELS[state.currentLevel];
+  state.currentQ++;
+  if (state.currentQ >= lvl.questions.length) {
+    levelComplete();
+  } else {
+    renderQuestion();
+  }
+}
+
+function updateProgress() {
+  const lvl = LEVELS[state.currentLevel];
+  const pct = (state.currentQ / lvl.questions.length) * 100;
+  document.getElementById('progFill').style.width = pct + '%';
+}
+
+function updateHudStars(count) {
+  [1,2,3].forEach(i => {
+    const star = document.getElementById('hStar'+i);
+    if (i <= count) star.classList.add('lit');
+    else star.classList.remove('lit');
+  });
+}
+
+function levelComplete() {
+  const lvl = LEVELS[state.currentLevel];
+  const total = lvl.questions.length * 10;
+  const pct = (state.score / total) * 100;
+  const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 1;
+
+  // Save progress
+  if (!state.completedLevels.includes(state.currentLevel)) {
+    state.completedLevels.push(state.currentLevel);
+  }
+  if (stars > (state.levelStars[state.currentLevel] || 0)) {
+    state.levelStars[state.currentLevel] = stars;
+  }
+  state.totalScore += state.score;
+
+  // Unlock next level
+  const nextIdx = state.currentLevel + 1;
+  if (nextIdx < LEVELS.length && !state.unlockedLevels.includes(nextIdx)) {
+    state.unlockedLevels.push(nextIdx);
+  }
+  saveProgress();
+  updateHudStars(stars);
+  confetti(40);
+  playSFX('complete');
+
+  document.getElementById('completeEmoji').textContent = lvl.emoji;
+  document.getElementById('completeTitle').textContent = stars === 3 ? '🏆 Kahanga-hanga!' : stars === 2 ? '🌟 Napakahusay!' : '🎉 Magaling!';
+  document.getElementById('completeSub').textContent = `Natapos mo ang: ${lvl.title}`;
+  document.getElementById('completeStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('completeScore').textContent = state.score;
+
+  const nextBtn = document.getElementById('nextLevelBtn');
+  if (nextIdx < LEVELS.length) {
+    nextBtn.style.display = '';
+    nextBtn.textContent = `Susunod: ${LEVELS[nextIdx].title} ▶`;
+  } else {
+    nextBtn.style.display = 'none';
+  }
+
+  setTimeout(() => showScreen('levelComplete'), 600);
+}
+
+function nextLevel() {
+  playSFX('tap');
+  const nextIdx = state.currentLevel + 1;
+  if (nextIdx >= LEVELS.length) {
+    showFinalScreen();
+    return;
+  }
+  state.currentLevel = nextIdx;
+  startLevel();
+}
+
+function goHome() {
+  playSFX('tap');
+  buildLevelGrid();
+  showScreen('welcome');
+}
+
+function showFinalScreen() {
+  confetti(80);
+  playSFX('complete');
+  document.getElementById('totalScoreDisplay').textContent = state.totalScore;
+  const allStars = state.levelStars.reduce((a,b)=>a+b,0);
+  document.getElementById('finalStars').textContent = '⭐'.repeat(Math.min(allStars, 10));
+  showScreen('finalScreen');
+}
+
+function restartGame() {
+  playSFX('tap');
+  state.totalScore = 0;
+  state.unlockedLevels = [0];
+  state.completedLevels = [];
+  state.levelStars = [0,0,0,0,0];
+  saveProgress();
+  buildLevelGrid();
+  showScreen('welcome');
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer;
+function showToast(emoji, msg, sub) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastEmoji').textContent = emoji;
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastSub').textContent = sub;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1200);
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+function confetti(count=30) {
+  const colors = ['#ffd600','#ff6f61','#4caf50','#29b6f6','#e91e63','#ff9800','#9c27b0'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = 8 + Math.random() * 10;
+      el.style.cssText = `
+        left:${Math.random()*100}vw;
+        width:${size}px;height:${size}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        --spin:${Math.random()*720}deg;
+        --drift:${(Math.random()-0.5)*120}px;
+        animation-duration:${1.5+Math.random()*2}s;
+        border-radius:${Math.random()>0.5?'50%':'3px'};
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }, i * 40);
+  }
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+window.addEventListener('load', () => {
+  // Preload voices
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+    speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+  }
+  init();
+});
+</script>
+</body>
+</html>
